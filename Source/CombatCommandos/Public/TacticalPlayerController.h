@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include <TacticalHUD.h>
 #include "TacticalPlayerController.generated.h"
 
 class ATacticalGrid;
@@ -48,6 +49,14 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void SetActionMode(ETacticalActionMode NewMode);
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UTacticalHUD> HUDWidgetClass;
+
+	UPROPERTY(BlueprintReadOnly)
+	TObjectPtr<UTacticalHUD> HUDWidgetInstance;
+
+	void DrawActionFeedback();
 
 private:
 	void UpdateCursorHover();

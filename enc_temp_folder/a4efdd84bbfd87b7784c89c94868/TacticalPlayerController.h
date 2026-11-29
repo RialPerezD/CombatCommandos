@@ -7,6 +7,14 @@
 class ATacticalGrid;
 class ASoldierUnit;
 
+
+UENUM(BlueprintType)
+enum class ETacticalActionMode : uint8 {
+	Move,
+	Shoot,
+	Grenade
+};
+
 UCLASS()
 class COMBATCOMMANDOS_API ATacticalPlayerController : public APlayerController {
 	GENERATED_BODY()
@@ -34,6 +42,12 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void ClearSelection();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	ETacticalActionMode CurrentActionMode = ETacticalActionMode::Move;
+
+	UFUNCTION(BlueprintCallable)
+	void SetActionMode(ETacticalActionMode NewMode);
 
 private:
 	void UpdateCursorHover();

@@ -83,6 +83,14 @@ int32 ATacticalPlayerController::FindTileIndexFromHitLocation(const FVector& Hit
 	return BestIndex;
 }
 
+void ATacticalPlayerController::ClearSelection() {
+	SelectedUnit = nullptr;
+}
+
+void ATacticalPlayerController::SetActionMode(ETacticalActionMode NewMode) {
+	CurrentActionMode = NewMode;
+}
+
 void ATacticalPlayerController::HandleLeftClick() {
 	AMatchGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AMatchGameMode>() : nullptr;
 	if (!GameMode || !GameMode->TurnManager || GameMode->MatchState != EMatchState::ActiveTurn) {
@@ -93,16 +101,27 @@ void ATacticalPlayerController::HandleLeftClick() {
 
 	if (HoveredUnit && HoveredUnit->OwnerID == ActivePlayer && HoveredUnit->CurrentHP > 0) {
 		SelectedUnit = HoveredUnit;
+		CurrentActionMode = ETacticalActionMode::Move;
 		return;
 	}
 
-	if (SelectedUnit && SelectedUnit->OwnerID == ActivePlayer && HoveredTileIndex != INDEX_NONE) {
+	if (!SelectedUnit || SelectedUnit->OwnerID != ActivePlayer) {
+		return;
+	}
+
+	if (CurrentActionMode == ETacticalActionMode::Move && HoveredTileIndex != INDEX_NONE) {
 		if (GameMode->TryMoveUnitToTile(SelectedUnit, HoveredTileIndex, 1)) {
 			SelectedUnit = nullptr;
 		}
+	} else if (CurrentActionMode == ETacticalActionMode::Shoot && HoveredUnit && HoveredUnit->OwnerID != ActivePlayer) {
+		if (GameMode->TryAttackTarget(SelectedUnit, HoveredUnit)) {
+			SelectedUnit = nullptr;
+			CurrentActionMode = ETacticalActionMode::Move;
+		}
+	} else if (CurrentActionMode == ETacticalActionMode::Grenade && HoveredTileIndex != INDEX_NONE) {
+		if (GameMode->TryThrowGrenade(SelectedUnit, HoveredTileIndex)) {
+			SelectedUnit = nullptr;
+			CurrentActionMode = ETacticalActionMode::Move;
+		}
 	}
-}
-
-void ATacticalPlayerController::ClearSelection() {
-	SelectedUnit = nullptr;
 }

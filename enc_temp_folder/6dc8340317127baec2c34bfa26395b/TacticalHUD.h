@@ -3,14 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UObject/NoExportTypes.h"
-#include "CombatSystem.generated.h"
+#include "Blueprint/UserWidget.h"
+#include "TacticalHUD.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class COMBATCOMMANDOS_API UCombatSystem : public UObject
+class COMBATCOMMANDOS_API UTacticalHUD : public UUserWidget
 {
 	GENERATED_BODY()
 	

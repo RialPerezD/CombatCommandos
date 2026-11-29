@@ -4,6 +4,8 @@
 #include "SoldierUnit.h"
 #include "MatchGameMode.h"
 #include "TurnManager.h"
+#include "CombatSystem.h"
+#include "DrawDebugHelpers.h"
 
 ATacticalPlayerController::ATacticalPlayerController() {
 	PrimaryActorTick.bCanEverTick = true;
@@ -20,11 +22,19 @@ void ATacticalPlayerController::BeginPlay() {
 		TacticalGrid = *It;
 		break;
 	}
+
+	if (IsLocalController() && HUDWidgetClass) {
+		HUDWidgetInstance = CreateWidget<UTacticalHUD>(this, HUDWidgetClass);
+		if (HUDWidgetInstance) {
+			HUDWidgetInstance->AddToViewport();
+		}
+	}
 }
 
 void ATacticalPlayerController::Tick(float DeltaSeconds) {
 	Super::Tick(DeltaSeconds);
 	UpdateCursorHover();
+	DrawActionFeedback();
 }
 
 void ATacticalPlayerController::UpdateCursorHover() {
@@ -122,6 +132,52 @@ void ATacticalPlayerController::HandleLeftClick() {
 		if (GameMode->TryThrowGrenade(SelectedUnit, HoveredTileIndex)) {
 			SelectedUnit = nullptr;
 			CurrentActionMode = ETacticalActionMode::Move;
+		}
+	}
+}
+
+void ATacticalPlayerController::DrawActionFeedback() {
+	UWorld* World = GetWorld();
+	AMatchGameMode* GameMode = World ? World->GetAuthGameMode<AMatchGameMode>() : nullptr;
+	if (!World || !GameMode || !GameMode->TurnManager || !TacticalGrid || !SelectedUnit) {
+		return;
+	}
+
+	if (GameMode->MatchState != EMatchState::ActiveTurn || SelectedUnit->OwnerID != GameMode->TurnManager->ActivePlayerID) {
+		return;
+	}
+
+	const FVector BoxExtent(TacticalGrid->TileSize * 0.4f, TacticalGrid->TileSize * 0.4f, TacticalGrid->ElevationStepHeight * 0.08f);
+
+	if (CurrentActionMode == ETacticalActionMode::Move) {
+		const TArray<int32> Reachable = TacticalGrid->GetReachableTiles(SelectedUnit->CurrentTileIndex, SelectedUnit->GetMovementRange(), 1);
+		for (const int32 TileIdx : Reachable) {
+			if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
+				const FVector Loc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[TileIdx]);
+				DrawDebugBox(World, Loc, BoxExtent, FColor::Green, false, -1.0f, 0, 2.0f);
+			}
+		}
+
+		if (Reachable.Contains(HoveredTileIndex) && TacticalGrid->Tiles.IsValidIndex(HoveredTileIndex)) {
+			const FVector HoverLoc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[HoveredTileIndex]);
+			DrawDebugBox(World, HoverLoc, BoxExtent * 1.1f, FColor::Blue, false, -1.0f, 0, 3.0f);
+		}
+	} else if (CurrentActionMode == ETacticalActionMode::Shoot) {
+		if (HoveredUnit && HoveredUnit->OwnerID != SelectedUnit->OwnerID && GameMode->CombatSystem) {
+			const bool bCanHit = GameMode->CombatSystem->CanAttackTarget(SelectedUnit, HoveredUnit);
+			const FVector Start = SelectedUnit->GetActorLocation() + FVector(0.0f, 0.0f, TacticalGrid->ElevationStepHeight * 0.6f);
+			const FVector End = HoveredUnit->GetActorLocation() + FVector(0.0f, 0.0f, TacticalGrid->ElevationStepHeight * 0.6f);
+			DrawDebugLine(World, Start, End, bCanHit ? FColor::Red : FColor::Silver, false, -1.0f, 0, 3.0f);
+		}
+	} else if (CurrentActionMode == ETacticalActionMode::Grenade) {
+		if (HoveredTileIndex != INDEX_NONE && GameMode->CombatSystem && SelectedUnit->RemainingGrenades > 0) {
+			const TArray<int32> Affected = GameMode->CombatSystem->GetGrenadeAffectedTiles(HoveredTileIndex, SelectedUnit->GetGrenadeRadius());
+			for (const int32 TileIdx : Affected) {
+				if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
+					const FVector Loc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[TileIdx]);
+					DrawDebugBox(World, Loc, BoxExtent, FColor::Orange, false, -1.0f, 0, 2.5f);
+				}
+			}
 		}
 	}
 }
