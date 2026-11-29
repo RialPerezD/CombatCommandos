@@ -5,12 +5,17 @@
 #include "DataAssets/UnitArchetypeData.h"
 #include "SoldierUnit.generated.h"
 
+class UStaticMeshComponent;
+
 UCLASS()
 class COMBATCOMMANDOS_API ASoldierUnit : public AActor {
 	GENERATED_BODY()
 
 public:
 	ASoldierUnit();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<UStaticMeshComponent> UnitMesh;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UUnitArchetypeData> Archetype;
@@ -49,4 +54,7 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void TakeDamageAmount(int32 Amount);
+
+	UFUNCTION(BlueprintCallable)
+	void MoveToTile(int32 NewTileIndex, const FVector& NewWorldLocation);
 };
