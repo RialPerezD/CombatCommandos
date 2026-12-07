@@ -83,7 +83,12 @@ void AMatchGameMode::SpawnSquadEntries(const TArray<FSquadSpawnEntry>& Entries, 
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-		ASoldierUnit* NewUnit = World->SpawnActor<ASoldierUnit>(SoldierUnitClass, SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+		UClass* ClassToSpawn = Entry.Archetype->UnitBlueprintClass ? *Entry.Archetype->UnitBlueprintClass : *SoldierUnitClass;
+		if (!ClassToSpawn) {
+			continue;
+		}
+
+		ASoldierUnit* NewUnit = World->SpawnActor<ASoldierUnit>(ClassToSpawn, SpawnLocation, FRotator::ZeroRotator, SpawnParams);
 		if (NewUnit) {
 			NewUnit->InitializeFromArchetype(Entry.Archetype, Entry.PlayerID, TileIdx);
 			NewUnit->MoveToTile(TileIdx, SpawnLocation);

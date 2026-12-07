@@ -2,9 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "DataAssets/UnitArchetypeData.h"
 #include "MapData.generated.h"
-
-class UUnitArchetypeData;
 
 UENUM(BlueprintType)
 enum class EMapTileType : uint8 {

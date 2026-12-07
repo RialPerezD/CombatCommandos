@@ -2,7 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Engine/StaticMesh.h"
 #include "UnitArchetypeData.generated.h"
+
+class ASoldierUnit;
 
 UENUM(BlueprintType)
 enum class ESoldierClass : uint8 {
@@ -18,6 +21,12 @@ class COMBATCOMMANDOS_API UUnitArchetypeData : public UDataAsset {
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	ESoldierClass SoldierClass = ESoldierClass::StandardSoldier;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TSubclassOf<ASoldierUnit> UnitBlueprintClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FVector MeshScale = FVector(1.0f, 1.0f, 1.0f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	int32 BaseHP = 100;

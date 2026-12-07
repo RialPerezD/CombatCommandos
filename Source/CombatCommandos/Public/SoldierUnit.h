@@ -1,21 +1,16 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
 #include "DataAssets/UnitArchetypeData.h"
 #include "SoldierUnit.generated.h"
 
-class UStaticMeshComponent;
-
 UCLASS()
-class COMBATCOMMANDOS_API ASoldierUnit : public AActor {
+class COMBATCOMMANDOS_API ASoldierUnit : public APawn {
 	GENERATED_BODY()
 
 public:
 	ASoldierUnit();
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	TObjectPtr<UStaticMeshComponent> UnitMesh;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UUnitArchetypeData> Archetype;
@@ -54,6 +49,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void TakeDamageAmount(int32 Amount);
+
+	UFUNCTION(BlueprintCallable)
+	void MoveToWorldLocationImmediate(const FVector& NewWorldLocation, int32 NewTileIndex);
 
 	UFUNCTION(BlueprintCallable)
 	void MoveToTile(int32 NewTileIndex, const FVector& NewWorldLocation);
