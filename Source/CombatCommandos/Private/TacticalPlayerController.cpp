@@ -107,16 +107,6 @@ void ATacticalPlayerController::HandleLeftClick() {
 		return;
 	}
 
-	if (!HoveredUnit) {
-		FHitResult ClickHit;
-		if (GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), true, ClickHit)) {
-			HoveredUnit = Cast<ASoldierUnit>(ClickHit.GetActor());
-			if (HoveredUnit) {
-				HoveredTileIndex = HoveredUnit->CurrentTileIndex;
-			}
-		}
-	}
-
 	const int32 ActivePlayer = GameMode->TurnManager->ActivePlayerID;
 
 	if (HoveredUnit && HoveredUnit->OwnerID == ActivePlayer && HoveredUnit->CurrentHP > 0) {
