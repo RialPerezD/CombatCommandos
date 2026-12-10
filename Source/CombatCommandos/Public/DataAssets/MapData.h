@@ -9,6 +9,8 @@ UENUM(BlueprintType)
 enum class EMapTileType : uint8 {
 	EmptyAir,
 	Walkable,
+	Ramp,
+	Lake,
 	HalfCover,
 	FullCover,
 	Impassable
@@ -86,6 +88,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TArray<FSquadSpawnEntry> Player2Spawns;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FString MapTextFilePath = TEXT("Data/Map/TextMap.txt");
+
 	UFUNCTION(CallInEditor, Category = "Map")
-	void GenerateDefaultGrid();
+	void ImportMapFromTextFile();
 };

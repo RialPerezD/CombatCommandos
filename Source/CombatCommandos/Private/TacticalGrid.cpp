@@ -41,7 +41,9 @@ void ATacticalGrid::LoadFromMapData(UMapData* InMapData) {
     }
   }
 
-  DrawDebugTiles(20.0f);
+  if (bDebugMode) {
+    DrawDebugTiles(300.0f);
+  }
 }
 
 void ATacticalGrid::DrawDebugTiles(float Duration) const {
@@ -50,7 +52,7 @@ void ATacticalGrid::DrawDebugTiles(float Duration) const {
     return;
   }
 
-  const FVector BoxExtent(TileSize * 0.45f, TileSize * 0.45f, ElevationStepHeight * 0.1f);
+  const FVector BoxExtent(TileSize * 0.40f, TileSize * 0.40f, ElevationStepHeight * 0.4f);
 
   for (const FGridTile3D& Tile : Tiles) {
     if (Tile.TileType == EMapTileType::EmptyAir) {
@@ -68,9 +70,17 @@ void ATacticalGrid::DrawDebugTiles(float Duration) const {
       Color = FColor::Orange;
     } else if (Tile.TileType == EMapTileType::Impassable) {
       Color = FColor::Red;
+    } else if (Tile.TileType == EMapTileType::Ramp) {
+      Color = FColor::Magenta;
+    } else if (Tile.TileType == EMapTileType::Lake) {
+      Color = FColor::Blue;
     }
 
-    DrawDebugBox(World, Center, BoxExtent, Color, false, Duration, 0, 2.0f);
+    FColor SolidColor = Color;
+    SolidColor.A = 110;
+
+    DrawDebugSolidBox(World, Center, BoxExtent, SolidColor, false, Duration, 0);
+    DrawDebugBox(World, Center, BoxExtent, Color, false, Duration, 0, 1.5f);
   }
 }
 

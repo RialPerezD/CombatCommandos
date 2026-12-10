@@ -45,6 +45,8 @@ class COMBATCOMMANDOS_API ATacticalGrid : public AActor {
 	GENERATED_BODY()
 
 public:
+	bool bDebugMode = false;
+
 	ATacticalGrid();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
