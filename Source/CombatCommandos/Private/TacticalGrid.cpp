@@ -228,66 +228,6 @@ TArray<int32> ATacticalGrid::GetReachableTiles(int32 StartTileIndex, int32 MaxMo
   return ReachableTiles;
 }
 
-TArray<int32> ATacticalGrid::FindPath(int32 StartTileIndex, int32 GoalTileIndex, int32 MaxMoveRange, int32 MaxStepHeight) const {
-  TArray<int32> Path;
-  if (!Tiles.IsValidIndex(StartTileIndex) || !Tiles.IsValidIndex(GoalTileIndex) || StartTileIndex == GoalTileIndex) {
-    return Path;
-  }
-
-  TMap<int32, int32> CameFrom;
-  TMap<int32, int32> DistanceMap;
-  TQueue<int32> Frontier;
-
-  CameFrom.Add(StartTileIndex, INDEX_NONE);
-  DistanceMap.Add(StartTileIndex, 0);
-  Frontier.Enqueue(StartTileIndex);
-
-  bool bFound = false;
-  int32 CurrentIdx = INDEX_NONE;
-
-  while (Frontier.Dequeue(CurrentIdx)) {
-    if (CurrentIdx == GoalTileIndex) {
-      bFound = true;
-      break;
-    }
-
-    const int32 CurrentDist = DistanceMap[CurrentIdx];
-    if (CurrentDist >= MaxMoveRange) {
-      continue;
-    }
-
-    const TArray<int32> Neighbors = GetValidNeighbors3D(CurrentIdx, MaxStepHeight, true);
-    for (const int32 NeighborIdx : Neighbors) {
-      if (!Tiles.IsValidIndex(NeighborIdx)) {
-        continue;
-      }
-
-      if (Tiles[NeighborIdx].OccupyingSoldier != nullptr && NeighborIdx != GoalTileIndex) {
-        continue;
-      }
-
-      if (!DistanceMap.Contains(NeighborIdx)) {
-        DistanceMap.Add(NeighborIdx, CurrentDist + 1);
-        CameFrom.Add(NeighborIdx, CurrentIdx);
-        Frontier.Enqueue(NeighborIdx);
-      }
-    }
-  }
-
-  if (!bFound) {
-    return Path;
-  }
-
-  int32 TraceIdx = GoalTileIndex;
-  while (TraceIdx != INDEX_NONE && TraceIdx != StartTileIndex) {
-    Path.Add(TraceIdx);
-    TraceIdx = CameFrom[TraceIdx];
-  }
-
-  Algo::Reverse(Path);
-  return Path;
-}
-
 bool ATacticalGrid::IsTileTypeWalkable(EMapTileType TileType) const {
   return TileType == EMapTileType::Walkable || TileType == EMapTileType::Ramp;
 }

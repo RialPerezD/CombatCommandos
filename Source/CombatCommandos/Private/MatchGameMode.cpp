@@ -207,11 +207,6 @@ bool AMatchGameMode::TryMoveUnitToTile(ASoldierUnit* Unit, int32 TargetTileIndex
 		return false;
 	}
 
-	const TArray<int32> Path = TacticalGrid->FindPath(Unit->CurrentTileIndex, TargetTileIndex, Unit->GetMovementRange(), MaxStepHeight);
-	if (Path.Num() == 0) {
-		return false;
-	}
-
 	FGridTile3D& OldTile = TacticalGrid->Tiles[Unit->CurrentTileIndex];
 	FGridTile3D& NewTile = TacticalGrid->Tiles[TargetTileIndex];
 
