@@ -90,4 +90,7 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	TArray<int32> FindPath(int32 StartTileIndex, int32 GoalTileIndex, int32 MaxMoveRange, int32 MaxStepHeight = 1) const;
+
+	UFUNCTION(BlueprintCallable)
+	bool IsTileTypeWalkable(EMapTileType TileType) const;
 };

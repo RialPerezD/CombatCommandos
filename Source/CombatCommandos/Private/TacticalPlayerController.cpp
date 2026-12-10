@@ -148,19 +148,25 @@ void ATacticalPlayerController::DrawActionFeedback() {
 	}
 
 	const FVector BoxExtent(TacticalGrid->TileSize * 0.4f, TacticalGrid->TileSize * 0.4f, TacticalGrid->ElevationStepHeight * 0.08f);
+	const FVector BaseZOffset(0.0f, 0.0f, 5.0f);
+	const FVector Layer0ExtraOffset(0.0f, 0.0f, 20.0f);
+
+	auto GetTileFeedbackLocation = [&](int32 TileIdx) -> FVector {
+		const FGridTile3D& Tile = TacticalGrid->Tiles[TileIdx];
+		const FVector Extra = (Tile.ElevationZ == 0) ? Layer0ExtraOffset : FVector::ZeroVector;
+		return TacticalGrid->GetTileWorldLocation(Tile) + BaseZOffset + Extra;
+		};
 
 	if (CurrentActionMode == ETacticalActionMode::Move) {
 		const TArray<int32> Reachable = TacticalGrid->GetReachableTiles(SelectedUnit->CurrentTileIndex, SelectedUnit->GetMovementRange(), 1);
 		for (const int32 TileIdx : Reachable) {
 			if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
-				const FVector Loc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[TileIdx]);
-				DrawDebugBox(World, Loc, BoxExtent, FColor::Green, false, -1.0f, 0, 2.0f);
+				DrawDebugBox(World, GetTileFeedbackLocation(TileIdx), BoxExtent, FColor::Green, false, -1.0f, 0, 2.0f);
 			}
 		}
 
 		if (Reachable.Contains(HoveredTileIndex) && TacticalGrid->Tiles.IsValidIndex(HoveredTileIndex)) {
-			const FVector HoverLoc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[HoveredTileIndex]);
-			DrawDebugBox(World, HoverLoc, BoxExtent * 1.1f, FColor::Blue, false, -1.0f, 0, 3.0f);
+			DrawDebugBox(World, GetTileFeedbackLocation(HoveredTileIndex), BoxExtent * 1.1f, FColor::Blue, false, -1.0f, 0, 3.0f);
 		}
 	} else if (CurrentActionMode == ETacticalActionMode::Shoot) {
 		if (HoveredUnit && HoveredUnit->OwnerID != SelectedUnit->OwnerID && GameMode->CombatSystem) {
@@ -174,8 +180,7 @@ void ATacticalPlayerController::DrawActionFeedback() {
 			const TArray<int32> Affected = GameMode->CombatSystem->GetGrenadeAffectedTiles(HoveredTileIndex, SelectedUnit->GetGrenadeRadius());
 			for (const int32 TileIdx : Affected) {
 				if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
-					const FVector Loc = TacticalGrid->GetTileWorldLocation(TacticalGrid->Tiles[TileIdx]);
-					DrawDebugBox(World, Loc, BoxExtent, FColor::Orange, false, -1.0f, 0, 2.5f);
+					DrawDebugBox(World, GetTileFeedbackLocation(TileIdx), BoxExtent, FColor::Orange, false, -1.0f, 0, 2.5f);
 				}
 			}
 		}
