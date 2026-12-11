@@ -167,16 +167,7 @@ void ATacticalPlayerController::DrawActionFeedback() {
     };
 
   if (CurrentActionMode == ETacticalActionMode::Move) {
-    const TArray<int32> Reachable = TacticalGrid->GetReachableTiles(SelectedUnit->CurrentTileIndex, SelectedUnit->GetMovementRange(), 1);
-    for (const int32 TileIdx : Reachable) {
-      if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
-        DrawDebugBox(World, GetTileFeedbackLocation(TileIdx), BoxExtent, FColor::Green, false, -1.0f, 0, 2.0f);
-      }
-    }
-
-    if (Reachable.Contains(HoveredTileIndex) && TacticalGrid->Tiles.IsValidIndex(HoveredTileIndex)) {
-      DrawDebugBox(World, GetTileFeedbackLocation(HoveredTileIndex), BoxExtent * 1.1f, FColor::Blue, false, -1.0f, 0, 3.0f);
-    }
+    DrawMoveFeedback(World, BoxExtent, GetTileFeedbackLocation);
   } else if (CurrentActionMode == ETacticalActionMode::Shoot) {
     if (HoveredUnit && HoveredUnit->OwnerID != SelectedUnit->OwnerID) {
       DrawAimFeedback(World, GameMode, HoveredUnit);
@@ -230,6 +221,54 @@ void ATacticalPlayerController::DrawAimFeedback(UWorld* World, AMatchGameMode* G
 
     if (bBlockedByObstacle) {
       DrawDebugPoint(World, LineEnd, 10.0f, FColor::Red, false, -1.0f, 0);
+    }
+  }
+}
+
+void ATacticalPlayerController::DrawMoveFeedback(UWorld* World, const FVector& BoxExtent, const TFunctionRef<FVector(int32)>& GetTileFeedbackLocation) const {
+  if (!World || !TacticalGrid || !SelectedUnit) {
+    return;
+  }
+
+  const TArray<int32> Reachable = TacticalGrid->GetReachableTiles(SelectedUnit->CurrentTileIndex, SelectedUnit->GetMovementRange(), 1);
+  for (const int32 TileIdx : Reachable) {
+    if (TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
+      DrawDebugBox(World, GetTileFeedbackLocation(TileIdx), BoxExtent, FColor::Green, false, -1.0f, 0, 2.0f);
+    }
+  }
+
+  if (Reachable.Contains(HoveredTileIndex) &&
+    TacticalGrid->Tiles.IsValidIndex(HoveredTileIndex) &&
+    TacticalGrid->Tiles.IsValidIndex(SelectedUnit->CurrentTileIndex)) {
+    DrawDebugBox(World, GetTileFeedbackLocation(HoveredTileIndex), BoxExtent * 1.1f, FColor::Blue, false, -1.0f, 0, 3.0f);
+
+    const FGridTile3D& StartTile = TacticalGrid->Tiles[SelectedUnit->CurrentTileIndex];
+    const FGridTile3D& GoalTile = TacticalGrid->Tiles[HoveredTileIndex];
+
+    const int32 DeltaX = GoalTile.GridX - StartTile.GridX;
+    const int32 DeltaY = GoalTile.GridY - StartTile.GridY;
+    const int32 Steps = FMath::Max(FMath::Abs(DeltaX), FMath::Abs(DeltaY));
+    const FVector PathZLift(0.0f, 0.0f, 10.0f);
+
+    FVector PrevLoc = GetTileFeedbackLocation(SelectedUnit->CurrentTileIndex) + PathZLift;
+
+    for (int32 Step = 1; Step <= Steps; ++Step) {
+      const float Alpha = static_cast<float>(Step) / static_cast<float>(Steps);
+      const int32 CurrX = FMath::RoundToInt(StartTile.GridX + DeltaX * Alpha);
+      const int32 CurrY = FMath::RoundToInt(StartTile.GridY + DeltaY * Alpha);
+      const int32 CurrZ = FMath::RoundToInt(FMath::Lerp(static_cast<float>(StartTile.ElevationZ), static_cast<float>(GoalTile.ElevationZ), Alpha));
+
+      const int32 StepTileIdx = TacticalGrid->GetTileIndex3D(CurrX, CurrY, CurrZ);
+      if (!TacticalGrid->Tiles.IsValidIndex(StepTileIdx)) {
+        continue;
+      }
+
+      const FVector CurrLoc = GetTileFeedbackLocation(StepTileIdx) + PathZLift;
+      DrawDebugLine(World, PrevLoc, CurrLoc, FColor::Cyan, false, -1.0f, 0, 3.0f);
+      if (Step < Steps) {
+        DrawDebugSphere(World, CurrLoc, 10.0f, 8, FColor::Cyan, false, -1.0f, 0, 1.5f);
+      }
+      PrevLoc = CurrLoc;
     }
   }
 }
