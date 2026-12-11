@@ -7,11 +7,24 @@
 class ATacticalGrid;
 class ASoldierUnit;
 
+UENUM(BlueprintType)
+enum class EShotCoverImpact : uint8 {
+	None,
+	HalfCover,
+	FullCover
+};
+
 UCLASS(BlueprintType)
 class COMBATCOMMANDOS_API UCombatSystem : public UObject {
 	GENERATED_BODY()
 
 public:
+	UFUNCTION(BlueprintCallable)
+	EShotCoverImpact GetShotCoverImpact(const ASoldierUnit* Attacker, const ASoldierUnit* Target) const;
+
+	UFUNCTION(BlueprintCallable)
+	float GetCoverMissChance(EShotCoverImpact CoverImpact) const;
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<ATacticalGrid> TacticalGrid;
 

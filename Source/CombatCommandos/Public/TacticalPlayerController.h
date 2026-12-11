@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include <TacticalHUD.h>
+#include "MatchGameMode.h"
 #include "TacticalPlayerController.generated.h"
 
 class ATacticalGrid;
@@ -57,6 +58,7 @@ public:
 	TObjectPtr<UTacticalHUD> HUDWidgetInstance;
 
 	void DrawActionFeedback();
+	void DrawAimFeedback(UWorld* World, AMatchGameMode* GameMode, ASoldierUnit* TargetUnit) const;
 
 private:
 	void UpdateCursorHover();
