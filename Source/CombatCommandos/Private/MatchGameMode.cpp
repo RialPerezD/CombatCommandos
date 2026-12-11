@@ -79,7 +79,23 @@ void AMatchGameMode::SpawnSquadEntries(const TArray<FSquadSpawnEntry>& Entries, 
 			continue;
 		}
 
-		const FVector SpawnLocation = TacticalGrid->GetTileWorldLocation(Tile);
+		FVector SpawnOffset = FVector::ZeroVector;
+		switch (Entry.SpawnElevationZ) {
+		case 0:
+			SpawnOffset = FVector(0.0f, 0.0f, 28.0f);
+			break;
+		case 1:
+			SpawnOffset = FVector(0.0f, 0.0f, 9.0f);
+			break;
+		case 2:
+			SpawnOffset = FVector(0.0f, 0.0f, -11.0f);
+			break;
+		default:
+			SpawnOffset = FVector::ZeroVector;
+			break;
+		}
+
+		const FVector SpawnLocation = TacticalGrid->GetTileWorldLocation(Tile) + SpawnOffset;
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
@@ -87,8 +103,9 @@ void AMatchGameMode::SpawnSquadEntries(const TArray<FSquadSpawnEntry>& Entries, 
 		if (!ClassToSpawn) {
 			continue;
 		}
-
-		ASoldierUnit* NewUnit = World->SpawnActor<ASoldierUnit>(ClassToSpawn, SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+		
+		FRotator rota = Entry.PlayerID > 1 ? FRotator(0.0f, 180.0f, 0.0f) : FRotator::ZeroRotator;
+		ASoldierUnit* NewUnit = World->SpawnActor<ASoldierUnit>(ClassToSpawn, SpawnLocation, rota, SpawnParams);
 		if (NewUnit) {
 			NewUnit->InitializeFromArchetype(Entry.Archetype, Entry.PlayerID, TileIdx);
 			NewUnit->MoveToTile(TileIdx, SpawnLocation);
@@ -219,7 +236,24 @@ bool AMatchGameMode::TryMoveUnitToTile(ASoldierUnit* Unit, int32 TargetTileIndex
 	}
 
 	NewTile.OccupyingSoldier = Unit;
-	const FVector DestLocation = TacticalGrid->GetTileWorldLocation(NewTile);
+
+
+	FVector SpawnOffset = FVector::ZeroVector;
+	switch (NewTile.ElevationZ) {
+	case 0:
+		SpawnOffset = FVector(0.0f, 0.0f, 28.0f);
+		break;
+	case 1:
+		SpawnOffset = FVector(0.0f, 0.0f, 9.0f);
+		break;
+	case 2:
+		SpawnOffset = FVector(0.0f, 0.0f, -11.0f);
+		break;
+	default:
+		SpawnOffset = FVector::ZeroVector;
+		break;
+	}
+	const FVector DestLocation = TacticalGrid->GetTileWorldLocation(NewTile) + SpawnOffset;
 	Unit->MoveToTile(TargetTileIndex, DestLocation);
 
 	CompleteUnitActionAndAdvanceTurn();
