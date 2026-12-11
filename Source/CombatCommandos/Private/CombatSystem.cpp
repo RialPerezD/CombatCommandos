@@ -21,31 +21,31 @@ EShotCoverImpact UCombatSystem::GetShotCoverImpact(const ASoldierUnit* Attacker,
   const FGridTile3D& AttackerTile = TacticalGrid->Tiles[Attacker->CurrentTileIndex];
   const FGridTile3D& TargetTile = TacticalGrid->Tiles[Target->CurrentTileIndex];
 
-  const FVector StartWorld = TacticalGrid->GetTileWorldLocation(AttackerTile);
-  const FVector EndWorld = TacticalGrid->GetTileWorldLocation(TargetTile);
+  const int32 DeltaX = TargetTile.GridX - AttackerTile.GridX;
+  const int32 DeltaY = TargetTile.GridY - AttackerTile.GridY;
+  const int32 Steps = FMath::Max(FMath::Abs(DeltaX), FMath::Abs(DeltaY));
 
-  const float Distance2D = FVector::Dist2D(StartWorld, EndWorld);
-  const int32 Steps = FMath::Max(1, FMath::CeilToInt(Distance2D / (TacticalGrid->TileSize * 0.25f)));
+  if (Steps <= 1) {
+    return EShotCoverImpact::None;
+  }
+
+  const int32 MinZ = FMath::Min(AttackerTile.ElevationZ, TargetTile.ElevationZ);
+  const int32 MaxZ = FMath::Max(AttackerTile.ElevationZ, TargetTile.ElevationZ);
 
   EShotCoverImpact HighestCover = EShotCoverImpact::None;
 
-  for (int32 i = 1; i < Steps; ++i) {
-    const float Alpha = static_cast<float>(i) / static_cast<float>(Steps);
-    const FVector SamplePoint = FMath::Lerp(StartWorld, EndWorld, Alpha);
+  for (int32 Step = 1; Step < Steps; ++Step) {
+    const float Alpha = static_cast<float>(Step) / static_cast<float>(Steps);
+    const int32 CurrX = FMath::RoundToInt(AttackerTile.GridX + DeltaX * Alpha);
+    const int32 CurrY = FMath::RoundToInt(AttackerTile.GridY + DeltaY * Alpha);
 
-    const int32 GridX = FMath::FloorToInt((SamplePoint.X - TacticalGrid->GetActorLocation().X) / TacticalGrid->TileSize);
-    const int32 GridY = FMath::FloorToInt((SamplePoint.Y - TacticalGrid->GetActorLocation().Y) / TacticalGrid->TileSize);
-
-    const int32 TargetLevelIdx = TacticalGrid->GetTileIndex3D(GridX, GridY, TargetTile.ElevationZ);
-    const int32 AttackerLevelIdx = TacticalGrid->GetTileIndex3D(GridX, GridY, AttackerTile.ElevationZ);
-
-    const int32 CheckIndices[2] = { TargetLevelIdx, AttackerLevelIdx };
-    for (int32 Idx : CheckIndices) {
-      if (!TacticalGrid->Tiles.IsValidIndex(Idx)) {
+    for (int32 Z = MinZ; Z <= MaxZ; ++Z) {
+      const int32 TileIdx = TacticalGrid->GetTileIndex3D(CurrX, CurrY, Z+1);
+      if (!TacticalGrid->Tiles.IsValidIndex(TileIdx)) {
         continue;
       }
 
-      const FGridTile3D& Tile = TacticalGrid->Tiles[Idx];
+      const FGridTile3D& Tile = TacticalGrid->Tiles[TileIdx];
       if (Tile.TileType == EMapTileType::FullCover) {
         return EShotCoverImpact::FullCover;
       }
@@ -61,9 +61,9 @@ EShotCoverImpact UCombatSystem::GetShotCoverImpact(const ASoldierUnit* Attacker,
 float UCombatSystem::GetCoverMissChance(EShotCoverImpact CoverImpact) const {
   switch (CoverImpact) {
   case EShotCoverImpact::HalfCover:
-    return 0.25f;
+    return 0.20f;
   case EShotCoverImpact::FullCover:
-    return 0.50f;
+    return 0.40f;
   default:
     return 0.0f;
   }

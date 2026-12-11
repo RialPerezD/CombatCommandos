@@ -6,7 +6,7 @@ ATacticalGrid::ATacticalGrid() {
 
 void ATacticalGrid::LoadFromMapData(UMapData* InMapData) {
   MapAsset = InMapData;
-  if (!MapAsset) {
+  if (!MapAsset || isCharged) {
     return;
   }
 
@@ -40,6 +40,8 @@ void ATacticalGrid::LoadFromMapData(UMapData* InMapData) {
       Tiles[Idx].bIsHillZone = Config.bIsHillZone;
     }
   }
+
+  isCharged = true;
 
   if (bDebugMode) {
     DrawDebugTiles(300.0f);

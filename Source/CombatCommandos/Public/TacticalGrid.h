@@ -90,4 +90,7 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	bool IsTileTypeWalkable(EMapTileType TileType) const;
+
+private:
+	bool isCharged = false;
 };

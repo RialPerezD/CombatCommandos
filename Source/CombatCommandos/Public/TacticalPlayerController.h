@@ -59,6 +59,7 @@ public:
 
 	void DrawActionFeedback();
 	void DrawAimFeedback(UWorld* World, AMatchGameMode* GameMode, ASoldierUnit* TargetUnit) const;
+	void DrawMoveFeedback(UWorld* World, const FVector& BoxExtent, const TFunctionRef<FVector(int32)>& GetTileFeedbackLocation) const;
 
 private:
 	void UpdateCursorHover();
