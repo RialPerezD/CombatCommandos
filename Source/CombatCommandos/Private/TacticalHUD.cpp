@@ -56,32 +56,11 @@ void UTacticalHUD::RefreshHUDTexts() {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(TEXT("VICTORIA: JUGADOR %d"), GameMode->WinnerPlayerID)));
 		} else {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(
-				TEXT("Turno %d - Jugador %d | Colina: P%d (%d)"),
+				TEXT("Turno %d | Colina: P%d (%d)"),
 				GameMode->TurnManager->TurnNumber,
-				GameMode->TurnManager->ActivePlayerID,
 				GameMode->TurnManager->HillControllingPlayerID == INDEX_NONE ? 0 : GameMode->TurnManager->HillControllingPlayerID,
 				GameMode->TurnManager->HillHoldTurns
 			)));
-		}
-	}
-
-	if (UnitInfoText && PC) {
-		if (ASoldierUnit* Unit = PC->SelectedUnit) {
-			const TCHAR* ModeName = TEXT("Move");
-			if (PC->CurrentActionMode == ETacticalActionMode::Shoot) {
-				ModeName = TEXT("Shoot");
-			} else if (PC->CurrentActionMode == ETacticalActionMode::Grenade) {
-				ModeName = TEXT("Grenade");
-			}
-
-			UnitInfoText->SetText(FText::FromString(FString::Printf(
-				TEXT("HP: %d | Granadas: %d | Modo: %s"),
-				Unit->CurrentHP,
-				Unit->RemainingGrenades,
-				ModeName
-			)));
-		} else {
-			UnitInfoText->SetText(FText::FromString(TEXT("Ninguna unidad seleccionada")));
 		}
 	}
 }

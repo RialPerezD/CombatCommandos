@@ -172,6 +172,11 @@ void ATacticalPlayerController::DrawActionFeedback() {
     return BaseLoc + FVector(0.0f, 0.0f, TacticalGrid->ElevationStepHeight * 0.6f);
     };
 
+  const FVector SelectedFootLocation = TacticalGrid->Tiles.IsValidIndex(SelectedUnit->CurrentTileIndex)
+    ? GetTileFeedbackLocation(SelectedUnit->CurrentTileIndex)
+    : (SelectedUnit->GetActorLocation() + BaseZOffset);
+  DrawDebugBox(World, SelectedFootLocation, BoxExtent * 1.15f, FColor::Magenta, false, -1.0f, 0, 3.0f);
+
   if (CurrentActionMode == ETacticalActionMode::Move) {
     DrawMoveFeedback(World, BoxExtent, GetTileFeedbackLocation);
   } else if (CurrentActionMode == ETacticalActionMode::Shoot) {

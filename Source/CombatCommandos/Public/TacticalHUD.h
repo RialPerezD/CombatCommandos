@@ -27,9 +27,6 @@ public:
 	TObjectPtr<UTextBlock> TurnInfoText;
 
 	UPROPERTY(meta = (BindWidgetOptional))
-	TObjectPtr<UTextBlock> UnitInfoText;
-
-	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UImage> TurnFrameImage;
 
 	virtual void NativeConstruct() override;
