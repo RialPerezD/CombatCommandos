@@ -5,12 +5,17 @@
 #include "DataAssets/UnitArchetypeData.h"
 #include "SoldierUnit.generated.h"
 
+class UWidgetComponent;
+
 UCLASS()
 class COMBATCOMMANDOS_API ASoldierUnit : public APawn {
 	GENERATED_BODY()
 
 public:
 	ASoldierUnit();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	TObjectPtr<UWidgetComponent> HealthBarWidgetComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UUnitArchetypeData> Archetype;
@@ -47,6 +52,12 @@ public:
 	UFUNCTION(BlueprintCallable)
 	int32 GetGrenadeRadius() const;
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	float GetHealthPercent() const;
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void OnHealthChanged(int32 NewHP, int32 MaxHP);
+
 	UFUNCTION(BlueprintCallable)
 	void TakeDamageAmount(int32 Amount);
 
@@ -55,4 +66,7 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void MoveToTile(int32 NewTileIndex, const FVector& NewWorldLocation);
+
+private:
+	void NotifyHealthChanged();
 };

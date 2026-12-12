@@ -123,17 +123,20 @@ void ATacticalPlayerController::HandleLeftClick() {
     if (Reachable.Contains(HoveredTileIndex) && TacticalGrid->Tiles.IsValidIndex(HoveredTileIndex)) {
       if (GameMode->TryMoveUnitToTile(SelectedUnit, HoveredTileIndex, 1)) {
         SelectedUnit = nullptr;
+        HUDWidgetInstance->ChangeTurnHud(ActivePlayer);
       }
     }
   } else if (CurrentActionMode == ETacticalActionMode::Shoot && HoveredUnit && HoveredUnit->OwnerID != ActivePlayer) {
     if (GameMode->TryAttackTarget(SelectedUnit, HoveredUnit)) {
       SelectedUnit = nullptr;
       CurrentActionMode = ETacticalActionMode::Move;
+      HUDWidgetInstance->ChangeTurnHud(ActivePlayer);
     }
   } else if (CurrentActionMode == ETacticalActionMode::Grenade && HoveredTileIndex != INDEX_NONE) {
     if (GameMode->TryThrowGrenade(SelectedUnit, HoveredTileIndex)) {
       SelectedUnit = nullptr;
       CurrentActionMode = ETacticalActionMode::Move;
+      HUDWidgetInstance->ChangeTurnHud(ActivePlayer);
     }
   }
 }

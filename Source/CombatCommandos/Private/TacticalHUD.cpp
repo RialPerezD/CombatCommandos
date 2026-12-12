@@ -6,6 +6,7 @@
 #include "TurnManager.h"
 #include "SoldierUnit.h"
 
+
 void UTacticalHUD::NativeConstruct() {
 	Super::NativeConstruct();
 
@@ -18,6 +19,8 @@ void UTacticalHUD::NativeConstruct() {
 	if (GrenadeButton) {
 		GrenadeButton->OnClicked.AddDynamic(this, &UTacticalHUD::OnGrenadeClicked);
 	}
+
+	ChangeTurnHud(2);
 }
 
 void UTacticalHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime) {
@@ -81,4 +84,19 @@ void UTacticalHUD::RefreshHUDTexts() {
 			UnitInfoText->SetText(FText::FromString(TEXT("Ninguna unidad seleccionada")));
 		}
 	}
+}
+
+void UTacticalHUD::ChangeTurnHud(int32 ActivePlayer) {
+	if (!TurnFrameImage) {
+		return;
+	}
+
+	FLinearColor TurnColor = FLinearColor::White;
+	if (ActivePlayer == 1) {
+		TurnColor = FLinearColor::Red;
+	} else if (ActivePlayer == 2) {
+		TurnColor = FLinearColor::Blue;
+	}
+
+	TurnFrameImage->SetColorAndOpacity(TurnColor);
 }

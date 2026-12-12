@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include <Components/Image.h>
 #include "TacticalHUD.generated.h"
 
 class UButton;
@@ -28,8 +29,14 @@ public:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> UnitInfoText;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UImage> TurnFrameImage;
+
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+	UFUNCTION(BlueprintCallable)
+	void ChangeTurnHud(int32 ActivePlayer);
 
 private:
 	UFUNCTION()

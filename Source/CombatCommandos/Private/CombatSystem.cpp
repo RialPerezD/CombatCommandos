@@ -142,8 +142,7 @@ bool UCombatSystem::ResolveAttack(ASoldierUnit* Attacker, ASoldierUnit* Target) 
     return true;
   }
 
-  const float Damage = Attacker->GetBaseDamage();
-  Target->CurrentHP = FMath::Max(0, Target->CurrentHP - FMath::RoundToInt(Damage));
+  Target->TakeDamageAmount(Attacker->GetBaseDamage());
   return true;
 }
 
