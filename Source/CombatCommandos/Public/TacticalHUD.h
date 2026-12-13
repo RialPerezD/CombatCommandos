@@ -46,4 +46,5 @@ private:
 	void OnGrenadeClicked();
 
 	void RefreshHUDTexts();
+	void UpdateActionButtonsScale();
 };

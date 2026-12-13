@@ -6,7 +6,6 @@
 #include "TurnManager.h"
 #include "SoldierUnit.h"
 
-
 void UTacticalHUD::NativeConstruct() {
 	Super::NativeConstruct();
 
@@ -21,29 +20,34 @@ void UTacticalHUD::NativeConstruct() {
 	}
 
 	ChangeTurnHud(2);
+	UpdateActionButtonsScale();
 }
 
 void UTacticalHUD::NativeTick(const FGeometry& MyGeometry, float InDeltaTime) {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	RefreshHUDTexts();
+	UpdateActionButtonsScale();
 }
 
 void UTacticalHUD::OnMoveClicked() {
 	if (ATacticalPlayerController* PC = Cast<ATacticalPlayerController>(GetOwningPlayer())) {
 		PC->SetActionMode(ETacticalActionMode::Move);
 	}
+	UpdateActionButtonsScale();
 }
 
 void UTacticalHUD::OnShootClicked() {
 	if (ATacticalPlayerController* PC = Cast<ATacticalPlayerController>(GetOwningPlayer())) {
 		PC->SetActionMode(ETacticalActionMode::Shoot);
 	}
+	UpdateActionButtonsScale();
 }
 
 void UTacticalHUD::OnGrenadeClicked() {
 	if (ATacticalPlayerController* PC = Cast<ATacticalPlayerController>(GetOwningPlayer())) {
 		PC->SetActionMode(ETacticalActionMode::Grenade);
 	}
+	UpdateActionButtonsScale();
 }
 
 void UTacticalHUD::RefreshHUDTexts() {
@@ -56,7 +60,7 @@ void UTacticalHUD::RefreshHUDTexts() {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(TEXT("VICTORIA: JUGADOR %d"), GameMode->WinnerPlayerID)));
 		} else {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(
-				TEXT("Turno %d | Colina: P%d (%d)"),
+				TEXT("Turn %d | Hill: P%d (%d)"),
 				GameMode->TurnManager->TurnNumber,
 				GameMode->TurnManager->HillControllingPlayerID == INDEX_NONE ? 0 : GameMode->TurnManager->HillControllingPlayerID,
 				GameMode->TurnManager->HillHoldTurns
@@ -78,4 +82,22 @@ void UTacticalHUD::ChangeTurnHud(int32 ActivePlayer) {
 	}
 
 	TurnFrameImage->SetColorAndOpacity(TurnColor);
+}
+
+void UTacticalHUD::UpdateActionButtonsScale() {
+	ATacticalPlayerController* PC = Cast<ATacticalPlayerController>(GetOwningPlayer());
+	const ETacticalActionMode ActiveMode = PC ? PC->CurrentActionMode : ETacticalActionMode::Move;
+
+	const FVector2D NormalScale(1.0f, 1.0f);
+	const FVector2D SelectedScale(0.75f, 0.75f);
+
+	if (MoveButton) {
+		MoveButton->SetRenderScale(ActiveMode == ETacticalActionMode::Move ? SelectedScale : NormalScale);
+	}
+	if (ShootButton) {
+		ShootButton->SetRenderScale(ActiveMode == ETacticalActionMode::Shoot ? SelectedScale : NormalScale);
+	}
+	if (GrenadeButton) {
+		GrenadeButton->SetRenderScale(ActiveMode == ETacticalActionMode::Grenade ? SelectedScale : NormalScale);
+	}
 }
