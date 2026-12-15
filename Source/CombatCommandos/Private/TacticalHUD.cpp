@@ -60,7 +60,7 @@ void UTacticalHUD::RefreshHUDTexts() {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(TEXT("VICTORIA: JUGADOR %d"), GameMode->WinnerPlayerID)));
 		} else {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(
-				TEXT("Turn %d | Hill: P%d (%d)"),
+				TEXT("Turn %d | Hill: P%d (%d/7)"),
 				GameMode->TurnManager->TurnNumber,
 				GameMode->TurnManager->HillControllingPlayerID == INDEX_NONE ? 0 : GameMode->TurnManager->HillControllingPlayerID,
 				GameMode->TurnManager->HillHoldTurns
