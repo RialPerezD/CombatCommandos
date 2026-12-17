@@ -58,6 +58,7 @@ void UTacticalHUD::RefreshHUDTexts() {
 	if (TurnInfoText && GameMode && GameMode->TurnManager) {
 		if (GameMode->MatchState == EMatchState::MatchEnd) {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(TEXT("VICTORIA: JUGADOR %d"), GameMode->WinnerPlayerID)));
+			EndPanel->SetVisibility(ESlateVisibility::Visible);
 		} else {
 			TurnInfoText->SetText(FText::FromString(FString::Printf(
 				TEXT("Turn %d | Hill: P%d (%d/7)"),
